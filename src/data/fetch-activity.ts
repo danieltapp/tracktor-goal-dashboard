@@ -9,11 +9,12 @@ export type ActivityResponse =
     }[]
   | null;
 
-export const fetchActivity = async () => {
+export const fetchActivity = async (year?: number) => {
+  const targetYear = year ?? new Date().getFullYear();
   const { error, data } = await supabase
     .from("tracktor_counts")
     .select("activity_type, service, count, goal")
-    .eq("year", 2025);
+    .eq("year", targetYear);
   if (error) {
     throw new Error(error.details || "Failed to fetch activity data");
   }

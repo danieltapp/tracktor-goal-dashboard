@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   RadialBarChart,
   RadialBar,
@@ -5,28 +6,28 @@ import {
   ResponsiveContainer,
   PolarAngleAxis,
 } from "recharts";
-import queryClient from "../data/query-client";
-import type { ActivityResponse } from "../data/fetch-activity";
+import { useGetGoalProgress } from "../hooks";
+
+const activityColors: Record<string, string> = {
+  runs: "#8884d8",
+  movies: "#83a6ed",
+  books: "#82ca9d",
+  commits: "#ffc658",
+};
 
 export default function RadialProgress() {
-  const data =
-    (queryClient.getQueryData(["activity"]) as ActivityResponse) || null;
+  const { activities } = useGetGoalProgress();
 
-  const activityColors: Record<string, string> = {
-    runs: "#8884d8",
-    movies: "#83a6ed",
-    books: "#82ca9d",
-    commits: "#ffc658",
-  };
+  const chartData = useMemo(() => {
+    if (!activities) return undefined;
 
-  const chartData = data
-    ?.filter((activity) => activity.activity_type !== "repositories")
-    .map((activity) => ({
-      uv: (activity.count / activity.goal) * 100,
+    return activities.map((activity) => ({
+      uv: activity.progressPercent,
       pv: activity.goal,
-      fill: activityColors[activity.activity_type] || "#ccc",
-      name: activity.activity_type,
+      fill: activityColors[activity.activityType] || "#ccc",
+      name: activity.activityType,
     }));
+  }, [activities]);
 
   return (
     <div className="flex justify-center w-90 h-90">
@@ -48,7 +49,7 @@ export default function RadialProgress() {
             tick={false}
           />
 
-          <RadialBar minPointSize={15} dataKey="uv" background fill="#364152" />
+          <RadialBar dataKey="uv" background fill="#364152" />
           <Legend
             iconSize={10}
             layout="horizontal"
